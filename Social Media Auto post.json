@@ -1,0 +1,419 @@
+{
+  "name": "Social Media Auto post",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1dRAeF9JiDSRr9JhzSiM76K3YroZ4DI4-auNuD_VEGFg/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1dRAeF9JiDSRr9JhzSiM76K3YroZ4DI4-auNuD_VEGFg/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        -64
+      ],
+      "id": "762f55a7-aa6c-4d16-b8e7-792fd699af7c",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "O0D8nh4WQUrKpILq",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "658760c5-df79-4458-9564-28d47dc5e36b",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -192,
+        -64
+      ],
+      "id": "3f515d72-7f15-482d-bcd8-389f62ca460c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Create an engaging and insightful social media post on the topic: \"{{ $json.Topic }}\".\n\nPlatform style:\n- The post should work well for both LinkedIn and Slack audiences.\n- Tone: professional yet conversational, clear, and authentic.\n- Avoid corporate jargon — write like a real person sharing valuable insights.\n\nContent guidelines:\n- Start with a strong hook that captures attention in the first line.\n- Add 2–3 short paragraphs that share useful, interesting, or inspiring thoughts about the topic.\n- Include a relatable example, takeaway, or question to spark discussion.\n- End with a short line that invites feedback, opinions, or conversation.\n- Add 6–10 relevant and trending hashtags related to the topic (formatted naturally for LinkedIn).\n\nStyle:\n- Easy to read, minimal fluff, real-world value.\n- Should feel suitable for a professional community discussion on Slack or a public post on LinkedIn.\n- Optional: use emojis where appropriate to add energy (max 3).\n\nOutput only the final post text — no explanations.\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -64
+      ],
+      "id": "fa83e707-09b4-4e96-bda0-012349c66b9c",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "HfBBdaI7dRU73e4o",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b3e289a8-ac94-4d01-a145-07b231ec2c8a",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        -64
+      ],
+      "id": "c19d5589-91c2-42ef-b923-12616ba9f5d4",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1dRAeF9JiDSRr9JhzSiM76K3YroZ4DI4-auNuD_VEGFg/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1dRAeF9JiDSRr9JhzSiM76K3YroZ4DI4-auNuD_VEGFg/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Publish Date": "={{ $('Google Sheets Trigger').item.json['Publish Date'] }}",
+            "Status": "Published"
+          },
+          "matchingColumns": [
+            "Publish Date"
+          ],
+          "schema": [
+            {
+              "id": "Publish Date",
+              "displayName": "Publish Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        832,
+        224
+      ],
+      "id": "e631db50-8e33-4dff-8eaf-b6b274925d43",
+      "name": "Status",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "p6zYew3yn1KzTD9R",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "person": "kRHAjH_4g1",
+        "text": "={{ $('Message a model').item.json.content.parts[0].text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        832,
+        -160
+      ],
+      "id": "2d180cc6-4818-40a7-816a-3bb971634bea",
+      "name": "Linkedin post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "QBhYPD3cY6PzXxEs",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09J69000K0",
+          "mode": "list",
+          "cachedResultName": "new-channel"
+        },
+        "text": "={{ $('Message a model').item.json.content.parts[0].text }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        832,
+        -352
+      ],
+      "id": "208ff181-1def-43fb-a4d3-dec77c8d0bd6",
+      "name": "Slack post",
+      "webhookId": "936db07e-6ed4-4deb-8ba4-9d1570e0f63c",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "5m5zYBn9LBvYw4gu",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09J69000K0",
+          "mode": "list",
+          "cachedResultName": "new-channel"
+        },
+        "message": "=Here's the linkedin post for {{ $('Google Sheets Trigger').item.json['Publish Date'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        384,
+        -64
+      ],
+      "id": "aa80be2c-d992-4d39-b414-ca857b6d2fc1",
+      "name": "Send message",
+      "webhookId": "a5996857-fc9e-4234-829e-13cb8f31d201",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "5m5zYBn9LBvYw4gu",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09J69000K0",
+          "mode": "list",
+          "cachedResultName": "new-channel"
+        },
+        "text": "Published",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        832,
+        32
+      ],
+      "id": "718d34c9-846c-4435-ac07-c2ca6d07633e",
+      "name": "Send a message",
+      "webhookId": "28bfc9d7-dc14-4492-902d-4fb466302662",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "5m5zYBn9LBvYw4gu",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Status",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Linkedin post",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Slack post",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Send message": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "84ffccca-f9d6-4c47-ab68-80c5092882ab",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d1ede39f62ba94de09fa4d3d8da25e69031bfaf22d21a9f7427067f409c04a2"
+  },
+  "id": "d11UoDYY414VmlAm",
+  "tags": []
+}
